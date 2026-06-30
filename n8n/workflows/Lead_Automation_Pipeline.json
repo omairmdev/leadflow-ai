@@ -1,0 +1,1108 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "connections": {
+    "AI Lead Classifier": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Merge Lead Data",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Classification Schema": {
+      "ai_outputParser": [
+        [
+          {
+            "index": 0,
+            "node": "AI Lead Classifier",
+            "type": "ai_outputParser"
+          }
+        ]
+      ]
+    },
+    "DeepSeek Model": {
+      "ai_languageModel": [
+        [
+          {
+            "index": 0,
+            "node": "AI Lead Classifier",
+            "type": "ai_languageModel"
+          }
+        ]
+      ]
+    },
+    "DeepSeek Model (Hot Email)": {
+      "ai_languageModel": [
+        [
+          {
+            "index": 0,
+            "node": "Draft Hot Lead Email",
+            "type": "ai_languageModel"
+          }
+        ]
+      ]
+    },
+    "DeepSeek Model (Nurture Email)": {
+      "ai_languageModel": [
+        [
+          {
+            "index": 0,
+            "node": "Draft Nurture Email",
+            "type": "ai_languageModel"
+          }
+        ]
+      ]
+    },
+    "Discord Hot Lead Alert": {
+      "main": [
+        []
+      ]
+    },
+    "Draft Hot Lead Email": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Send Hot Email",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Draft Nurture Email": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Send Nurture Email",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Email Schema (Hot)": {
+      "ai_outputParser": [
+        [
+          {
+            "index": 0,
+            "node": "Draft Hot Lead Email",
+            "type": "ai_outputParser"
+          }
+        ]
+      ]
+    },
+    "Email Schema (Nurture)": {
+      "ai_outputParser": [
+        [
+          {
+            "index": 0,
+            "node": "Draft Nurture Email",
+            "type": "ai_outputParser"
+          }
+        ]
+      ]
+    },
+    "Hot Leads → Airtable": {
+      "main": [
+        []
+      ]
+    },
+    "Merge Lead Data": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Route by Quality",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Nurture → Airtable": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Wait 24 Hours",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Route by Quality": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Hot Leads → Airtable",
+            "type": "main"
+          },
+          {
+            "index": 0,
+            "node": "Discord Hot Lead Alert",
+            "type": "main"
+          },
+          {
+            "index": 0,
+            "node": "Draft Hot Lead Email",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Nurture → Airtable",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Cold → Airtable",
+            "type": "main"
+          }
+        ],
+        [
+          {
+            "index": 0,
+            "node": "Review → Airtable",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Sanitise Lead Data": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "AI Lead Classifier",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Wait 24 Hours": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Draft Nurture Email",
+            "type": "main"
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Sanitise Lead Data",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "name": "Lead Automation Pipeline",
+  "nodes": [
+    {
+      "id": "b5ca9431-568a-4154-9ecf-c0798b4170a2",
+      "name": "Webhook",
+      "parameters": {
+        "httpMethod": "POST",
+        "options": {},
+        "path": "lead-capture"
+      },
+      "position": [
+        0,
+        464
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "webhookId": "8dd55967-fc99-41c1-ad1a-c0f0612d53ba"
+    },
+    {
+      "id": "24d6f754-6b26-47d8-871e-8255be2567fa",
+      "name": "Sanitise Lead Data",
+      "parameters": {
+        "jsCode": "@@n8n-gitops:include scripts/Lead_Automation_Pipeline/Sanitise_Lead_Data.js",
+        "mode": "runOnceForEachItem"
+      },
+      "position": [
+        224,
+        464
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "credentials": {
+        "deepSeekApi": {
+          "id": "4k8zlvTU0jjKUzWq",
+          "name": "DeepSeek account"
+        }
+      },
+      "id": "7e2f8e8c-650a-4a70-b518-07ceb686c3ba",
+      "name": "DeepSeek Model",
+      "parameters": {
+        "options": {
+          "maxTokens": 300
+        }
+      },
+      "position": [
+        464,
+        688
+      ],
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1
+    },
+    {
+      "id": "dcb38ea2-231d-402d-9ac9-cb8ae5dc2573",
+      "name": "Classification Schema",
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"quality\": \"HIGH\",\n  \"reason\": \"Large budget with enterprise intent\",\n  \"urgency\": \"immediate\"\n}"
+      },
+      "position": [
+        592,
+        688
+      ],
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3
+    },
+    {
+      "id": "7eb30f2e-2f5b-47c2-a7fe-eee49a6a991a",
+      "name": "AI Lead Classifier",
+      "parameters": {
+        "batching": {},
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a lead qualification expert. Respond ONLY with the structured output fields: quality (HIGH/MEDIUM/LOW), reason (brief explanation), urgency (immediate/standard/low)."
+            }
+          ]
+        },
+        "promptType": "define",
+        "text": "=Classify this lead as HIGH, MEDIUM, or LOW quality.\n\nQuality rules:\n- HIGH = budget > $5000 OR message mentions urgency/enterprise/team/large-scale\n- MEDIUM = budget $500-$5000 OR genuine interest shown\n- LOW = budget < $500 OR vague message OR likely spam\n\nLead details:\nName: {{ $json.name }}\nCompany: {{ $json.company }}\nBudget: ${{ $json.budget }}\nMessage: {{ $json.message }}\nSource: {{ $json.source }}"
+      },
+      "position": [
+        448,
+        464
+      ],
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.8
+    },
+    {
+      "id": "b3137150-3ad2-4087-a782-747a3b7cd0ba",
+      "name": "Merge Lead Data",
+      "parameters": {
+        "jsCode": "@@n8n-gitops:include scripts/Lead_Automation_Pipeline/Merge_Lead_Data.js",
+        "mode": "runOnceForEachItem"
+      },
+      "position": [
+        800,
+        464
+      ],
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2
+    },
+    {
+      "id": "c71b430c-b43a-48d5-a7fd-9dd01c315d27",
+      "name": "Route by Quality",
+      "parameters": {
+        "options": {
+          "fallbackOutput": "extra"
+        },
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "824fb015-f30c-4d9a-b8dd-38a51ae997a0",
+                    "leftValue": "={{ $json.leadQuality }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "HIGH"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                }
+              }
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "5ee80f9c-1dc7-4f23-afb9-fe8aefcc91b2",
+                    "leftValue": "={{ $json.leadQuality }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "MEDIUM"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                }
+              }
+            },
+            {
+              "conditions": {
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "4a36a757-88c1-44bd-8a9e-61a4cf984ee7",
+                    "leftValue": "={{ $json.leadQuality }}",
+                    "operator": {
+                      "operation": "equals",
+                      "type": "string"
+                    },
+                    "rightValue": "LOW"
+                  }
+                ],
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 3
+                }
+              }
+            }
+          ]
+        }
+      },
+      "position": [
+        1024,
+        432
+      ],
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4
+    },
+    {
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "21BysgmS8I7FxQaZ",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "id": "6b7de266-a08c-416d-bec9-4fc077f48956",
+      "name": "Hot Leads → Airtable",
+      "parameters": {
+        "base": {
+          "__rl": true,
+          "cachedResultName": "Lead Pipeline",
+          "cachedResultUrl": "https://airtable.com/appp6dN59oWW9Y37D",
+          "mode": "list",
+          "value": "appp6dN59oWW9Y37D"
+        },
+        "columns": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Name",
+              "id": "Name",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Email",
+              "id": "Email",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Company",
+              "id": "Company",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Message",
+              "id": "Message",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "AI Score",
+              "id": "AI Score",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "AI Summary",
+              "id": "AI Summary",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Submitted At",
+              "id": "Submitted At",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "dateTime"
+            }
+          ],
+          "value": {
+            "AI Score": "={{ $json.leadQuality }}",
+            "AI Summary": "={{ $json.aiReason }}",
+            "Company": "={{ $json.company }}",
+            "Email": "={{ $json.email }}",
+            "Message": "={{ $json.message }}",
+            "Name": "={{ $json.name }}",
+            "Submitted At": "={{ $json.submittedAt }}"
+          }
+        },
+        "operation": "create",
+        "options": {
+          "typecast": true
+        },
+        "table": {
+          "__rl": true,
+          "cachedResultName": "Hot Leads",
+          "cachedResultUrl": "https://airtable.com/appp6dN59oWW9Y37D/tblQOOLFAsskMvY7D",
+          "mode": "list",
+          "value": "tblQOOLFAsskMvY7D"
+        }
+      },
+      "position": [
+        1312,
+        -224
+      ],
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "7bd1ed31-fffb-4e83-9f91-f57eb97117d7",
+      "name": "Draft Hot Lead Email",
+      "parameters": {
+        "batching": {},
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a professional sales email writer. The body must be valid HTML (use <p>, <strong>, <a> tags). Keep it under 150 words. Do not include html/head/body tags — just the inner content."
+            }
+          ]
+        },
+        "promptType": "define",
+        "text": "=Draft a personalized follow-up email for this high-quality lead.\n\nLead details:\nName: {{ $json.name }}\nCompany: {{ $json.company }}\nBudget: ${{ $json.budget }}\nAI Reason: {{ $json.aiReason }}\nTheir Message: {{ $json.message }}\n\nThe email should be warm, concise, and professional. Greet them by name. Reference their company and something specific from their message. Mention you'd love to discuss how you can help. Include this Calendly link for booking a call: https://calendly.com/meow-meow-place-holder\n\nSign off as: Omair"
+      },
+      "position": [
+        1248,
+        -32
+      ],
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.8
+    },
+    {
+      "id": "4992fd4e-a6d4-49cd-a307-77f8d64020cb",
+      "name": "Email Schema (Hot)",
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"subject\": \"Let's talk, James — we'd love to work with BigCorp\",\n  \"body\": \"<p>Hi James,</p><p>Thanks for reaching out...</p>\"\n}"
+      },
+      "position": [
+        1392,
+        192
+      ],
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3
+    },
+    {
+      "credentials": {
+        "deepSeekApi": {
+          "id": "4k8zlvTU0jjKUzWq",
+          "name": "DeepSeek account"
+        }
+      },
+      "id": "243c5626-d01f-40ae-ba75-6b4d2f8b056e",
+      "name": "DeepSeek Model (Hot Email)",
+      "parameters": {
+        "options": {
+          "maxTokens": 500
+        }
+      },
+      "position": [
+        1264,
+        192
+      ],
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1
+    },
+    {
+      "credentials": {
+        "smtp": {
+          "id": "Y5wAy4bvWGbiOBjZ",
+          "name": "SMTP account"
+        }
+      },
+      "id": "9de8a963-c970-4bed-96ca-6990769d98d7",
+      "name": "Send Hot Email",
+      "parameters": {
+        "fromEmail": "nabin6428@gmail.com",
+        "html": "={{ $json.output?.body || $json.body }}",
+        "options": {},
+        "subject": "={{ $json.output?.subject || $json.subject }}",
+        "toEmail": "={{ $('Merge Lead Data').item.json.email }}"
+      },
+      "position": [
+        1600,
+        80
+      ],
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "webhookId": "d57b88e1-91ae-464c-a838-50e26b4762fd"
+    },
+    {
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "odVgU1bL2oKfSFav",
+          "name": "Discord Webhook account"
+        }
+      },
+      "id": "151c6925-26b1-4005-abcc-18c77fcdeb27",
+      "name": "Discord Hot Lead Alert",
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=🔥 **HOT LEAD ALERT**\n**Name:** {{ $json.name }}\n**Company:** {{ $json.company }}\n**Budget:** ${{ $json.budget }}\n**AI Reason:** {{ $json.aiReason }}\n**Email:** {{ $json.email }}\n\nAct fast — this one's ready to buy.",
+        "options": {}
+      },
+      "position": [
+        1312,
+        368
+      ],
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "webhookId": "9a8915fd-da1c-4307-811f-c3f95acd3bfc"
+    },
+    {
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "21BysgmS8I7FxQaZ",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "id": "nurture-airtable-001",
+      "name": "Nurture → Airtable",
+      "parameters": {
+        "base": {
+          "__rl": true,
+          "cachedResultName": "Lead Pipeline",
+          "cachedResultUrl": "https://airtable.com/appp6dN59oWW9Y37D",
+          "mode": "list",
+          "value": "appp6dN59oWW9Y37D"
+        },
+        "columns": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Name",
+              "id": "Name",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Email",
+              "id": "Email",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Company",
+              "id": "Company",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Message",
+              "id": "Message",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "AI Score",
+              "id": "AI Score",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "AI Summary",
+              "id": "AI Summary",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Submitted At",
+              "id": "Submitted At",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "dateTime"
+            }
+          ],
+          "value": {
+            "AI Score": "={{ $json.leadQuality }}",
+            "AI Summary": "={{ $json.aiReason }}",
+            "Company": "={{ $json.company }}",
+            "Email": "={{ $json.email }}",
+            "Message": "={{ $json.message }}",
+            "Name": "={{ $json.name }}",
+            "Submitted At": "={{ $json.submittedAt }}"
+          }
+        },
+        "operation": "create",
+        "options": {
+          "typecast": true
+        },
+        "table": {
+          "__rl": true,
+          "cachedResultName": "Nurture",
+          "cachedResultUrl": "https://airtable.com/appp6dN59oWW9Y37D/tbl9Slrz6lOFyQEpW",
+          "mode": "list",
+          "value": "tbl9Slrz6lOFyQEpW"
+        }
+      },
+      "position": [
+        1312,
+        560
+      ],
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2
+    },
+    {
+      "id": "wait-24h-001",
+      "name": "Wait 24 Hours",
+      "parameters": {
+        "amount": 24,
+        "unit": "hours"
+      },
+      "position": [
+        1600,
+        560
+      ],
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "webhookId": "a0e1afed-7c3e-425f-a722-982ad0d4318d"
+    },
+    {
+      "id": "draft-nurture-email-001",
+      "name": "Draft Nurture Email",
+      "parameters": {
+        "batching": {},
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a professional sales email writer. The body must be valid HTML (use <p>, <strong>, <a> tags). Keep it under 120 words. Do not include html/head/body tags — just the inner content."
+            }
+          ]
+        },
+        "promptType": "define",
+        "text": "=Draft a gentle, exploratory follow-up email for this medium-quality lead.\n\nLead details:\nName: {{ $json.name }}\nCompany: {{ $json.company }}\nBudget: ${{ $json.budget }}\nAI Reason: {{ $json.aiReason }}\nTheir Message: {{ $json.message }}\n\nThe tone should be warm and low-pressure — no hard sell. Greet them by name. Mention you'd love to learn more about what their company is working on. Keep it casual — offer a 15-minute chat with no pressure. Include this booking link: https://calendly.com/meow-meow-place-holder\n\nSign off as: Omair"
+      },
+      "position": [
+        1824,
+        560
+      ],
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.8
+    },
+    {
+      "credentials": {
+        "deepSeekApi": {
+          "id": "4k8zlvTU0jjKUzWq",
+          "name": "DeepSeek account"
+        }
+      },
+      "id": "deepseek-nurture-001",
+      "name": "DeepSeek Model (Nurture Email)",
+      "parameters": {
+        "options": {
+          "maxTokens": 500
+        }
+      },
+      "position": [
+        1840,
+        784
+      ],
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1
+    },
+    {
+      "id": "email-schema-nurture-001",
+      "name": "Email Schema (Nurture)",
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"subject\": \"Following up — BigCorp\",\n  \"body\": \"<p>Hi James,</p><p>Thanks for getting in touch...</p>\"\n}"
+      },
+      "position": [
+        1968,
+        784
+      ],
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3
+    },
+    {
+      "credentials": {
+        "smtp": {
+          "id": "Y5wAy4bvWGbiOBjZ",
+          "name": "SMTP account"
+        }
+      },
+      "id": "send-nurture-email-001",
+      "name": "Send Nurture Email",
+      "parameters": {
+        "fromEmail": "nabin6428@gmail.com",
+        "html": "={{ $json.output?.body || $json.body }}",
+        "options": {},
+        "subject": "={{ $json.output?.subject || $json.subject }}",
+        "toEmail": "={{ $('Merge Lead Data').item.json.email }}"
+      },
+      "position": [
+        2176,
+        560
+      ],
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "webhookId": "1edb1a52-cbe8-497d-a176-7e04e248baf6"
+    },
+    {
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "21BysgmS8I7FxQaZ",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "id": "cold-airtable-001",
+      "name": "Cold → Airtable",
+      "parameters": {
+        "base": {
+          "__rl": true,
+          "cachedResultName": "Lead Pipeline",
+          "cachedResultUrl": "https://airtable.com/appp6dN59oWW9Y37D",
+          "mode": "list",
+          "value": "appp6dN59oWW9Y37D"
+        },
+        "columns": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Name",
+              "id": "Name",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Email",
+              "id": "Email",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Company",
+              "id": "Company",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Message",
+              "id": "Message",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "AI Score",
+              "id": "AI Score",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "AI Summary",
+              "id": "AI Summary",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Submitted At",
+              "id": "Submitted At",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "dateTime"
+            }
+          ],
+          "value": {
+            "AI Score": "={{ $json.leadQuality }}",
+            "AI Summary": "={{ $json.aiReason }}",
+            "Company": "={{ $json.company }}",
+            "Email": "={{ $json.email }}",
+            "Message": "={{ $json.message }}",
+            "Name": "={{ $json.name }}",
+            "Submitted At": "={{ $json.submittedAt }}"
+          }
+        },
+        "operation": "create",
+        "options": {
+          "typecast": true
+        },
+        "table": {
+          "__rl": true,
+          "cachedResultName": "Cold",
+          "cachedResultUrl": "https://airtable.com/appp6dN59oWW9Y37D/tbl8OFgM7D4u9igcO",
+          "mode": "list",
+          "value": "tbl8OFgM7D4u9igcO"
+        }
+      },
+      "position": [
+        1312,
+        752
+      ],
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "21BysgmS8I7FxQaZ",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "id": "review-airtable-001",
+      "name": "Review → Airtable",
+      "parameters": {
+        "base": {
+          "__rl": true,
+          "cachedResultName": "Lead Pipeline",
+          "cachedResultUrl": "https://airtable.com/appp6dN59oWW9Y37D",
+          "mode": "list",
+          "value": "appp6dN59oWW9Y37D"
+        },
+        "columns": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Name",
+              "id": "Name",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Email",
+              "id": "Email",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Error Message",
+              "id": "Error Message",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Raw Payload",
+              "id": "Raw Payload",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Submitted At",
+              "id": "Submitted At",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "dateTime"
+            }
+          ],
+          "value": {
+            "Email": "={{ $json.email }}",
+            "Error Message": "=Unmatched lead quality — manual review needed",
+            "Name": "={{ $json.name }}",
+            "Raw Payload": "={{ JSON.stringify($json) }}",
+            "Submitted At": "={{ $json.submittedAt }}"
+          }
+        },
+        "operation": "create",
+        "options": {
+          "typecast": true
+        },
+        "table": {
+          "__rl": true,
+          "cachedResultName": "Review",
+          "cachedResultUrl": "https://airtable.com/appp6dN59oWW9Y37D/tblkGfCcPgXfnMq6N",
+          "mode": "list",
+          "value": "tblkGfCcPgXfnMq6N"
+        }
+      },
+      "position": [
+        1312,
+        944
+      ],
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2
+    }
+  ],
+  "settings": {
+    "availableInMCP": false,
+    "binaryMode": "separate",
+    "errorWorkflow": "P1q2HvvhDrhLv4Su",
+    "executionOrder": "v1"
+  },
+  "sourceWorkflowId": null,
+  "tags": []
+}

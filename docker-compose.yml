@@ -1,0 +1,83 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: leadflow-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-n8n}
+      POSTGRES_USER: ${POSTGRES_USER:-n8n}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-changeme_pg}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-n8n} -d ${POSTGRES_DB:-n8n}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: leadflow-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      # --- Database (PostgreSQL for production-grade persistence) ---
+      - DB_TYPE=postgresdb
+      - DB_POSTGRESDB_HOST=postgres
+      - DB_POSTGRESDB_PORT=5432
+      - DB_POSTGRESDB_DATABASE=${POSTGRES_DB:-n8n}
+      - DB_POSTGRESDB_USER=${POSTGRES_USER:-n8n}
+      - DB_POSTGRESDB_PASSWORD=${POSTGRES_PASSWORD:-changeme_pg}
+
+      # --- Encryption key for stored credentials ---
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY:-replace_with_openssl_rand_hex_24}
+
+      # --- Public URL / Webhook configuration ---
+      - N8N_HOST=${N8N_HOST:-localhost}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=${N8N_PROTOCOL:-http}
+      - WEBHOOK_URL=${WEBHOOK_URL:-http://localhost:5678/}
+
+      # --- Timezone ---
+      - GENERIC_TIMEZONE=${GENERIC_TIMEZONE:-Asia/Karachi}
+      - TZ=${GENERIC_TIMEZONE:-Asia/Karachi}
+
+      # --- Security ---
+      - N8N_SECURE_COOKIE=${N8N_SECURE_COOKIE:-false}
+
+      # --- n8n API (for n8n-mcp workflow management) ---
+      - N8N_PUBLIC_API_DISABLED=false
+
+      # --- Execution settings ---
+      - EXECUTIONS_DATA_PRUNE=true
+      - EXECUTIONS_DATA_MAX_AGE=336
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  n8n-mcp:
+    image: ghcr.io/czlonkowski/n8n-mcp:latest
+    container_name: leadflow-n8n-mcp
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - N8N_MODE=true
+      - MCP_MODE=http
+      - N8N_API_URL=http://n8n:5678
+      - N8N_API_KEY=${N8N_API_KEY:-your_n8n_api_key}
+      - WEBHOOK_SECURITY_MODE=permissive
+      - MCP_AUTH_TOKEN=${MCP_AUTH_TOKEN:-replace_with_openssl_rand_hex_32}
+      - AUTH_TOKEN=${MCP_AUTH_TOKEN:-replace_with_openssl_rand_hex_32}
+      - LOG_LEVEL=info
+    depends_on:
+      - n8n
+
+volumes:
+  n8n_data:
+  postgres_data:

@@ -1,0 +1,174 @@
+{
+  "active": false,
+  "activeVersion": null,
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "Log Error → Airtable",
+            "type": "main"
+          },
+          {
+            "index": 0,
+            "node": "Discord Error Alert",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "description": null,
+  "name": "Lead Automation — Error Handler",
+  "nodes": [
+    {
+      "id": "error-trigger-001",
+      "name": "Error Trigger",
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1
+    },
+    {
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "21BysgmS8I7FxQaZ",
+          "name": "Airtable Personal Access Token account"
+        }
+      },
+      "id": "log-error-airtable-001",
+      "name": "Log Error → Airtable",
+      "parameters": {
+        "base": {
+          "__rl": true,
+          "cachedResultName": "Lead Pipeline",
+          "cachedResultUrl": "https://airtable.com/appp6dN59oWW9Y37D",
+          "mode": "list",
+          "value": "appp6dN59oWW9Y37D"
+        },
+        "columns": {
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false,
+          "mappingMode": "defineBelow",
+          "matchingColumns": [],
+          "schema": [
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Name",
+              "id": "Name",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Email",
+              "id": "Email",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Error Message",
+              "id": "Error Message",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Raw Payload",
+              "id": "Raw Payload",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "string"
+            },
+            {
+              "canBeUsedToMatch": true,
+              "defaultMatch": false,
+              "display": true,
+              "displayName": "Submitted At",
+              "id": "Submitted At",
+              "readOnly": false,
+              "removed": false,
+              "required": false,
+              "type": "dateTime"
+            }
+          ],
+          "value": {
+            "Error Message": "={{ $json.execution.error.message }}",
+            "Name": "={{ $json.execution.lastNodeExecuted ?? 'Unknown Node' }}",
+            "Raw Payload": "={{ JSON.stringify($json) }}",
+            "Submitted At": "={{ new Date().toISOString() }}"
+          }
+        },
+        "operation": "create",
+        "options": {
+          "typecast": true
+        },
+        "table": {
+          "__rl": true,
+          "cachedResultName": "Review",
+          "cachedResultUrl": "https://airtable.com/appp6dN59oWW9Y37D/tblkGfCcPgXfnMq6N",
+          "mode": "list",
+          "value": "tblkGfCcPgXfnMq6N"
+        }
+      },
+      "position": [
+        220,
+        0
+      ],
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2
+    },
+    {
+      "credentials": {
+        "discordWebhookApi": {
+          "id": "odVgU1bL2oKfSFav",
+          "name": "Discord Webhook account"
+        }
+      },
+      "id": "discord-error-alert-001",
+      "name": "Discord Error Alert",
+      "parameters": {
+        "authentication": "webhook",
+        "content": "=🚨 **Workflow Error**\n**Node:** {{ $json.execution.lastNodeExecuted ?? 'Unknown' }}\n**Error:** {{ $json.execution.error.message }}\n**Workflow:** {{ $json.workflow.name }}\n**Time:** {{ new Date().toISOString() }}",
+        "operation": "sendLegacy",
+        "options": {}
+      },
+      "position": [
+        220,
+        200
+      ],
+      "type": "n8n-nodes-base.discord",
+      "typeVersion": 2,
+      "webhookId": "7a78d3fa-c719-4ebd-9de5-6c0e25284a52"
+    }
+  ],
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataErrorExecution": "all",
+    "saveDataSuccessExecution": "all",
+    "saveExecutionProgress": true,
+    "saveManualExecutions": true
+  },
+  "sourceWorkflowId": null,
+  "tags": []
+}

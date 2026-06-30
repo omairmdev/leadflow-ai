@@ -1,0 +1,26 @@
+# Environment
+.env
+.env.local
+.env.*.local
+
+# n8n data (if bind-mounted locally)
+./data/
+./n8n_data/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Docker volumes (local)
+postgres_data/
+
+# Node
+node_modules/
+
+# n8n-gitops config (contains API key)
+.n8n-gitops.yaml
+.n8n-gitops.yml
